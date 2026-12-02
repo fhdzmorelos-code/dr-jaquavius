@@ -33,6 +33,18 @@ window.SUBJECTS = [
   }
 ];
 
+// Microeconomía (español): estructuras de mercado. Preguntas en data/micro.js.
+window.SUBJECTS.push({
+  id: "micro", lang: "es", name: "Microeconomía", color: "#5cb85c", icon: "casa",
+  desc: "Costos, competencia perfecta, monopolio y competencia monopolística. Verdadero/falso y opción múltiple.",
+  units: [
+    { id: "m1", name: "Costos", secs: [["M.1", "Costos y beneficio total"]] },
+    { id: "m2", name: "Competencia perfecta", secs: [["M.2", "Corto plazo"], ["M.3", "Largo plazo"]] },
+    { id: "m3", name: "Monopolio", secs: [["M.4", "Precio único"], ["M.5", "Discriminación de precios"]] },
+    { id: "m4", name: "Competencia monopolística", secs: [["M.6", "Competencia monopolística"]] }
+  ]
+});
+
 // Física SL (español). Secciones = subtemas del apunte de Kognity (solo nivel medio; se omite el contenido HL).
 window.SUBJECTS.push({
   id: "fis", lang: "es", name: "Física NM (SL)", color: "#3ba0d8", icon: "planeta",

@@ -143,6 +143,7 @@
 
   // Baraja las 4 opciones. La correcta cae en un lugar al azar, nunca más de 2 veces seguidas en el mismo.
   function layout(q, hist) {
+    if (q.o.length === 2) return { opts: q.o.slice(), pos: q.a }; // verdadero/falso: orden fijo
     var pos = Math.floor(Math.random() * 4), n = hist.length;
     while (n >= 2 && hist[n - 1] === hist[n - 2] && pos === hist[n - 1]) pos = Math.floor(Math.random() * 4);
     var others = shuffle(q.o.filter(function (_, i) { return i !== q.a; }));
@@ -614,7 +615,7 @@
       : '<span class="mk no">\u2717</span> ' + L(subjectById(G.subj)).no1 + "<u>" + "ABCD".charAt(G.cur.pos) + "</u>.";
     $("after").innerHTML =
       '<div class="why ' + (ok ? "t-" + DIFF[q.d].t : "t-x") + '"><div class="why-h">' + head + "</div>" +
-      "<p>" + esc(q.why) + '</p><span class="src">' + (L(subjectById(G.subj)).src + dsec(q.sec)) + "</span></div>" +
+      "<p>" + (q.why ? esc(q.why) : L(subjectById(G.subj)).cans + "<b>" + esc(q.o[q.a]) + "</b>") + '</p><span class="src">' + (L(subjectById(G.subj)).src + dsec(q.sec)) + "</span></div>" +
       '<div class="after-row"><span></span><button class="btn" id="next" data-go="next">' + (last ? L(subjectById(G.subj)).see : L(subjectById(G.subj)).next) + "</button></div>";
     $("next").focus();
   }
