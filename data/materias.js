@@ -35,7 +35,7 @@ window.SUBJECTS = [
 
 // Microeconomía (español): estructuras de mercado. Preguntas en data/micro.js.
 window.SUBJECTS.push({
-  id: "micro", lang: "es", name: "Microeconomía", color: "#5cb85c", icon: "casa",
+  id: "micro", lang: "es", name: "Microeconomía", color: "#5cb85c", icon: "moneda",
   desc: "Costos, competencia perfecta, monopolio y competencia monopolística. Verdadero/falso y opción múltiple.",
   units: [
     { id: "m1", name: "Costos", secs: [["M.1", "Costos y beneficio total"]] },

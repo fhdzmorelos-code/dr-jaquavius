@@ -104,6 +104,11 @@
       rows: ["....OOOO....", "..OOLBGGOO..", ".OLBGGGBBBO.", ".OBGGDBBBGO.", "OBBGGBBBGGBO", "OBBBDBBBGDBO",
         "OBGGBBBBBBBO", "OBGDGBBGGBBO", ".OBGGBBGDBO.", ".OBBBBBBBBO.", "..OOBBBBOO..", "....OOOO...."]
     },
+    moneda: {
+      pal: { O: "#1c1410", Y: "#f6c12d", L: "#fff1a8", D: "#b98510", B: "#d9a21c" },
+      rows: ["....OOOO....", "..OOYYYYOO..", ".OLYYDDYYYO.", ".OLYDDDDYYO.", "OLYYDYYYYYBO", "OLYYDDDDYYBO",
+        "OYYYYYYDYYBO", "OYYYDDDDYYBO", ".OYYYDDYYBO.", ".OYYYYYYYBO.", "..OOBBBBOO..", "....OOOO...."]
+    },
     balon: {
       pal: { O: "#1c1410", W: "#ffffff", K: "#1c1410", S: "#d5dbe2" },
       rows: ["....OOOO....", "..OOWWWWOO..", ".OWWWKKWWWO.", ".OWWKKKKWWO.", "OKWWWKKWWWKO", "OKKWWWWWWKKO",
