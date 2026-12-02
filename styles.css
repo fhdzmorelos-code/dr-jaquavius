@@ -536,8 +536,20 @@ svg.corgi, svg.item, canvas, svg.icon { image-rendering: pixelated; }
 .diff.d1 { background: #d9dde5; } .diff.d2 { background: #f1e2bd; } .diff.d3 { background: #ffcf3f; }
 .why p { font-size: 20px; }
 
-/* sin contador de puntos: solo palomita verde o x roja */
-.depth { display: none; }
+/* contador de puntos con racha y multiplicador */
+.hud .depth { padding: 8px 12px; }
+#dpts { display: none; }
+@media (max-width: 1040px) { .hud .depth { position: fixed; left: 24px; top: 80px; text-align: left; } }
+.depth span { display: block; font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.streak { margin-top: 6px; padding: 3px 8px; border: 3px solid var(--ink); background: #d9dde5; font-size: 13px !important; font-weight: 800 !important; text-transform: uppercase; text-align: center; }
+.streak.hot { background: #ff9f2e; color: #1c1410; }
+.streak.pop { animation: streakpop .35s ease-out; }
+@keyframes streakpop { 0% { transform: scale(1); } 40% { transform: scale(1.18); } 100% { transform: scale(1); } }
+.gain { display: inline-block; margin-left: 8px; padding: 2px 8px; border: 3px solid var(--ink); background: #d7f5c9; font-size: 14px; vertical-align: middle; }
+.gain.hot { background: #ff9f2e; }
+.gain.lost { background: #ffd5d2; }
+.sub.tot b { font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: reduce) { .streak.pop { animation: none; } }
 .dot.done { background: #d7f5c9; color: #1f8a3a; font-size: 18px; }
 .dot.done.t-x { background: #ffd5d2; color: #d8343a; }
 .mk { display: inline-grid; place-items: center; width: 28px; height: 28px; border: 3px solid var(--ink); font-size: 18px; font-weight: 800; color: #fff; }

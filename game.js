@@ -21,7 +21,8 @@
       quit: "Quit", qn: "Question ", ok: "Correct!", no1: "Not quite. The correct answer is ", next: "Next", see: "See results",
       src: "Notes \u00b7 section ", perfect: "Perfect! Not a single bone missed.", great: "Great dig. The professor approves.",
       solid: "Solid, but let's review the misses.", keep: "Keep digging. Read the explanations and try again.",
-      cans: "Correct answer: ", again: "Play again", back: "Back to subject", yours: "Your answers", fig: "diagram", cq: "Question", ct: "Topic", cr: "Result", pct: "% correct"
+      cans: "Correct answer: ", again: "Play again", back: "Back to subject", yours: "Your answers", fig: "diagram", cq: "Question", ct: "Topic", cr: "Result", pct: "% correct",
+      streak: "Streak", lost: "Streak of ", lost2: " lost", pts: " pts", best: "Best streak", tot: "Points"
     },
     es: {
       diff: { 1: "F\u00e1cil", 2: "Normal", 3: "Dif\u00edcil" }, item: { 1: "Piedrita", 2: "F\u00f3sil", 5: "Hueso dorado" },
@@ -33,11 +34,14 @@
       quit: "Salir", qn: "Pregunta ", ok: "\u00a1Correcto!", no1: "No era esa. La correcta es la ", next: "Siguiente", see: "Ver resultados",
       src: "Apuntes \u00b7 secci\u00f3n ", perfect: "\u00a1Perfecto! Ni un hueso se te escap\u00f3.", great: "Gran excavaci\u00f3n. El profe aprueba.",
       solid: "Bien, pero repasemos lo que fallaste.", keep: "Sigue cavando. Lee las explicaciones y vuelve a intentar.",
-      cans: "Respuesta correcta: ", again: "Jugar otra vez", back: "Volver a la materia", yours: "Tus respuestas", fig: "figura", cq: "Pregunta", ct: "Tema", cr: "Resultado", pct: "% correcto"
+      cans: "Respuesta correcta: ", again: "Jugar otra vez", back: "Volver a la materia", yours: "Tus respuestas", fig: "figura", cq: "Pregunta", ct: "Tema", cr: "Resultado", pct: "% correcto",
+      streak: "Racha", lost: "Se rompió tu racha de ", lost2: "", pts: " pts", best: "Mejor racha", tot: "Puntos"
     }
   };
   function L(s) { return TXT[(s && s.lang) || "en"]; }
-  var PTS = 20; // todos los aciertos valen lo mismo
+  var PTS = 20; // puntos base de cada acierto
+  // Multiplicador por racha de aciertos seguidos en la partida; un fallo la regresa a cero.
+  function mult(streak) { return streak >= 10 ? 3 : streak >= 7 ? 2.5 : streak >= 5 ? 2 : streak >= 3 ? 1.5 : 1; }
   var TINTS = ["#ffffff", "#eaf1ff", "#fff3dc", "#e9f9ef", "#f4eaff"];
   var PX = 4, GROUND = 230, PXM = 0.26, DOG = 72, RUN = 10, MIX = 15;
   var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -390,7 +394,7 @@
   function drawDepth(pts) {
     var a = $("dnum");
     if (!a) return;
-    a.textContent = meters(pts); $("dpts").textContent = Math.round(pts) + " pts";
+    a.textContent = Math.round(pts) + " pts"; $("dpts").textContent = meters(pts);
   }
   function countDepth(from, to, ms) {
     if (reduce || from === to) return drawDepth(to);
@@ -481,7 +485,7 @@
     else { ids = pick(wrongIds(s), RUN); label = L(s).rev; }
     if (!ids.length) return;
     lastRun = { kind: kind, d: { id: d.id, sec: d.sec, unit: d.unit } };
-    G = { kind: kind, arg: d.sec || d.unit || "", subj: s.id, label: label, deck: ids, idx: 0, results: [], score: 0, hist: [], phase: "ask", cur: null };
+    G = { kind: kind, arg: d.sec || d.unit || "", subj: s.id, label: label, deck: ids, idx: 0, results: [], score: 0, streak: 0, best: 0, hist: [], phase: "ask", cur: null };
     renderGame();
   }
 
@@ -501,14 +505,22 @@
       '<button class="btn ghost small" data-go="sound" data-snd="1"></button></div>' +
       '<div class="trailbox"><div class="hud-title" style="--c:' + s.color + '">' + Corgi.icon(s.icon, 16) + esc(G.label) +
       '</div><div class="trail' + (G.deck.length > 10 ? " many" : "") + '" id="trail"></div></div>' +
-      '<div class="depth"><b id="dnum">0 m</b><span id="dpts">0 pts</span></div></header>' +
+      '<div class="depth"><b id="dnum">0 m</b><span id="dpts">0 pts</span><span class="streak" id="dstreak"></span></div></header>' +
       '<section class="ask"><div class="timer"><div class="timer-fill" id="tfill"></div><span class="timer-txt" id="ttxt"></span></div>' +
       '<div class="q" id="q"></div><div class="qfig" id="qf"></div><div id="zone"><div class="opts" id="opts"></div><div id="after"></div></div></section>'
     );
     document.body.classList.add("jugando");
     paintSound();
     paintWorld();
-    drawShaft(); drawDepth(0); ask();
+    drawShaft(); drawDepth(0); drawStreak(); ask();
+  }
+
+  function drawStreak(pop) {
+    var el = $("dstreak");
+    if (!el) return;
+    var m = mult(G.streak);
+    el.className = "streak" + (m > 1 ? " hot" : "") + (pop ? " pop" : "");
+    el.textContent = L(subjectById(G.subj)).streak + " " + G.streak + " · ×" + m;
   }
 
   function dot(r, i) {
@@ -569,10 +581,15 @@
   function answer(i) {
     if (!G || G.phase !== "ask") return;
     var q = QB.get(G.deck[G.idx]), ok = i === G.cur.pos, g = G, tier = DIFF[q.d].t;
-    var pts = ok ? PTS : 0, from = G.score;
+    var lost = ok ? 0 : G.streak;
+    G.streak = ok ? G.streak + 1 : 0;
+    if (G.streak > G.best) G.best = G.streak;
+    var m = ok ? mult(G.streak) : 1;
+    var pts = ok ? Math.round(PTS * m) : 0, from = G.score;
     G.phase = "dig";
     G.score += pts;
-    G.results.push({ id: q.id, ok: ok, pick: G.cur.opts[i], pts: pts, tier: tier });
+    G.results.push({ id: q.id, ok: ok, pick: G.cur.opts[i], pts: pts, m: m, lost: lost, tier: tier });
+    drawStreak(true);
     record(q, ok);
     var btns = document.querySelectorAll(".opt");
     Array.prototype.forEach.call(btns, function (b, k) {
@@ -609,10 +626,11 @@
 
   function reveal(q, ok, pts) {
     G.phase = "reveal";
-    var last = G.idx + 1 >= G.deck.length;
+    var last = G.idx + 1 >= G.deck.length, T = L(subjectById(G.subj)), r = G.results[G.results.length - 1];
     var head = ok
-      ? '<span class="mk ok">\u2713</span> ' + L(subjectById(G.subj)).ok
-      : '<span class="mk no">\u2717</span> ' + L(subjectById(G.subj)).no1 + "<u>" + "ABCD".charAt(G.cur.pos) + "</u>.";
+      ? '<span class="mk ok">\u2713</span> ' + T.ok + ' <span class="gain' + (r.m > 1 ? " hot" : "") + '">+' + pts + T.pts + (r.m > 1 ? " \u00b7 \u00d7" + r.m : "") + "</span>"
+      : '<span class="mk no">\u2717</span> ' + T.no1 + "<u>" + "ABCD".charAt(G.cur.pos) + "</u>." +
+        (r.lost >= 3 ? ' <span class="gain lost">' + T.lost + r.lost + T.lost2 + "</span>" : "");
     $("after").innerHTML =
       '<div class="why ' + (ok ? "t-" + DIFF[q.d].t : "t-x") + '"><div class="why-h">' + head + "</div>" +
       "<p>" + (q.why ? esc(q.why) : L(subjectById(G.subj)).cans + "<b>" + esc(q.o[q.a]) + "</b>") + '</p><span class="src">' + (L(subjectById(G.subj)).src + dsec(q.sec)) + "</span></div>" +
@@ -634,7 +652,7 @@
       if (g.score > (sc.best || 0)) sc.best = g.score;
       persist();
     }
-    results({ kind: g.kind, subj: g.subj, label: g.label, results: g.results, score: g.score });
+    results({ kind: g.kind, subj: g.subj, label: g.label, results: g.results, score: g.score, best: g.best });
   }
 
   // ---------- resultado ----------
@@ -661,6 +679,7 @@
       '<main class="results"><section class="panel score"><div class="stage">' + Corgi.svg(0, 168, hits ? "happy" : "sadloop") + '<div class="mound"></div></div>' +
       '<div><div class="bubble">' + say + '</div><div class="big" id="big">' + right + " / " + n + '</div><div class="haul">' + haul + "</div>" +
       '<div class="sub">' + pct + T.pct + "</div>" +
+      '<div class="sub tot">' + T.tot + ": <b>" + o.score + "</b> · " + T.best + ": <b>" + (o.best || 0) + "</b></div>" +
       '<div class="acts"><button class="btn" data-go="again">' + T.again + '</button>' +
       '<button class="btn alt"' + (w ? "" : " disabled") + ' data-run="review" data-id="' + s.id + '">' + T.rev + ' (' + w + ")</button>" +
       '<button class="btn ghost" data-go="subject" data-id="' + s.id + '">' + T.back + '</button></div></div></section>' +
