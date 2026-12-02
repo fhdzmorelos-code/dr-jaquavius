@@ -85,18 +85,3 @@ window.SUBJECTS.push({
     ] }
   ]
 });
-
-// Carpeta temporal del examen de física: temas A, B.1 a B.3, B.5 sin Kirchhoff/fem/resistencia interna/divisores, C y D.
-// Usa copias de las preguntas de la materia (ids con X delante; el juego la oculta). data/fis_examen.js las clona al cargar.
-(function () {
-  var base = window.SUBJECTS.filter(function (s) { return s.id === "fis"; })[0];
-  var skip = { "B.5.5": 1 };
-  var units = base.units.filter(function (u) { return u.id !== "fe1" && u.id.charAt(1) !== "e"; }).map(function (u) {
-    return { id: "x" + u.id, name: u.name, secs: u.secs.filter(function (s) { return !skip[s[0]]; }).map(function (s) { return ["X" + s[0], s[1]]; }) };
-  });
-  window.SUBJECTS.push({
-    id: "fisexam", lang: "es", name: "Examen de mañana · Física NM", color: "#ef7b45", icon: "pokeball",
-    desc: "Carpeta temporal con los temas del examen: A, B.1 a B.3, circuitos (B.5) sin Kirchhoff, C y D.",
-    units: units
-  });
-})();
